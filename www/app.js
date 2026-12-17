@@ -75,12 +75,19 @@
     $$(".scn").forEach((el) => (el.onclick = () => { const id = el.dataset.id; S.selected.has(id) ? S.selected.delete(id) : S.selected.add(id); saveSel(); renderScanners(); }));
     $("#presets").innerHTML = SRK.PRESETS.map((p, i) => `<button class="chip" data-i="${i}">${esc(p.name)}</button>`).join("");
     $$("#presets .chip").forEach((b) => (b.onclick = () => { S.selected = new Set(SRK.PRESETS[b.dataset.i].ids); S.mode = "all"; saveSel(); renderScanners(); renderMode(); toast(SRK.PRESETS[b.dataset.i].name + " selected"); }));
-    $("#showBtn").textContent = S.rows.length ? `Show results (${filtered().length})` : "Show results";
+    const n = S.rows.length ? filtered().length : null;
+    S.suggestAny = n === 0 && S.mode === "all" && S.selected.size > 1 && S.rows.some((r) => [...S.selected].some((id) => r.hits.includes(id)));
+    $("#showBtn").textContent = n == null ? "Show results" : S.suggestAny ? "0 pass all — tap for Match any" : `Show results (${n})`;
+    $("#clearSel").hidden = !S.selected.size;
   };
   const saveSel = () => { store.set("selected", [...S.selected]); store.set("mode", S.mode); };
   const renderMode = () => $$("#matchMode button").forEach((b) => b.classList.toggle("on", b.dataset.m === S.mode));
   $$("#matchMode button").forEach((b) => (b.onclick = () => { S.mode = b.dataset.m; saveSel(); renderMode(); renderScanners(); }));
-  $("#showBtn").onclick = () => showTab("results");
+  $("#showBtn").onclick = () => {
+    if (S.suggestAny) { S.mode = "any"; saveSel(); renderMode(); renderScanners(); toast("Switched to Match any"); }
+    showTab("results");
+  };
+  $("#clearSel").onclick = () => { S.selected.clear(); saveSel(); renderScanners(); toast("Selection cleared"); };
 
   const runScan = async () => {
     if (!live()) return loadScheduled(true);
@@ -163,7 +170,9 @@
     $("#resCount").textContent = `${list.length} / ${S.rows.length}`;
     $("#results").innerHTML = "";
     if (!S.rows.length) { $("#results").innerHTML = `<div class="empty">No scan yet. Go to <b>Scan</b> and run one.</div>`; return; }
-    if (!list.length) { $("#results").innerHTML = `<div class="empty">No stocks match right now. Try “Match any” or fewer scanners.</div>`; return; }
+    if (!list.length) { $("#results").innerHTML = `<div class="empty">No stock passes ${S.mode === "all" && S.selected.size > 1 ? "all " + S.selected.size + " scanners together" : "this scanner"} today.${S.mode === "all" && S.selected.size > 1 ? ' <br><br><button class="btn" id="toAny">Switch to Match any</button>' : ""}</div>`;
+      const b = $("#toAny"); if (b) b.onclick = () => { S.mode = "any"; saveSel(); renderMode(); renderScanners(); renderResults(); };
+      return; }
     more();
   };
   const more = () => {
