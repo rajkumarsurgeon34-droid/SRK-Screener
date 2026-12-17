@@ -18,7 +18,7 @@ The web dashboard shows the **scheduled Nifty 500 scan** (weekdays ~12:37 PM and
 
 ## Features
 
-- **39 scanners** in 4 groups — Breakouts (breakout with volume, probable breakout, consolidation, 52-week / 10-day high, gap up, lowest volume, Bollinger squeeze), Momentum (volume & momentum gainers, RSI range / oversold / overbought, MACD crosses, CCI), Trend (Supertrend, ATR trailing stop, Aroon, Ichimoku, golden / death cross, EMA stack, 200-DMA bounce, 20-EMA pullback / reclaim), Patterns (Minervini VCP and trend template, NR4/NR7, inside bar, engulfing, hammer, 52-week / 10-day low breakdowns)
+- **38 scanners** in 4 groups — Breakouts (breakout with volume, probable breakout, consolidation, 52-week / 10-day high, gap up, lowest volume, Bollinger squeeze), Momentum (volume & momentum gainers, RSI range / oversold / overbought, MACD crosses, CCI), Trend (Supertrend, ATR trailing stop, Aroon, Ichimoku, golden / death cross, EMA stack, 200-DMA bounce, 20-EMA pullback / reclaim), Patterns (Minervini VCP and trend template, NR4/NR7, inside bar, engulfing, hammer, 52-week / 10-day low breakdowns)
 - **Combine scanners** ("Match all" / "Match any") plus 8 ready-made combos
 - **Stock lists**: Nifty 50, Next 50, 100, 200, 500, Midcap 150, Smallcap 250 (downloaded from NSE), built-in F&O 110, your watchlist, custom symbols
 - **Results** with LTP, % change, volume vs 20-day average, RSI, trend, moving averages, Supertrend, breakout & support levels; candlestick chart with 50/200 DMA
