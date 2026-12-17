@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>SRK Screener</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>SRK Screener</b><small id="status">NSE stock screener</small></div></div>
+  <button class="icon-btn" id="refreshBtn" title="Refresh"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+</header>
+
+<main>
+  <!-- SCAN -->
+  <section id="tab-scan" class="tab active">
+    <div class="card">
+      <label class="lbl">Stocks to scan</label>
+      <select id="universe"></select>
+      <div class="row gap">
+        <button class="btn primary grow" id="scanBtn">Run live scan</button>
+        <button class="btn" id="cancelBtn" hidden>Stop</button>
+      </div>
+      <div id="progress" class="progress" hidden><div class="bar"></div><span></span></div>
+      <p class="hint" id="scanHint"></p>
+    </div>
+
+    <h3 class="sec">Ready-made combos</h3>
+    <div class="chips" id="presets"></div>
+
+    <div class="row between sec">
+      <h3>Scanners</h3>
+      <div class="seg" id="matchMode"><button data-m="all" class="on">Match all</button><button data-m="any">Match any</button></div>
+    </div>
+    <div id="scannerList"></div>
+    <div class="sticky-cta"><button class="btn primary wide" id="showBtn">Show results</button></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="tab-results" class="tab">
+    <div class="card tight">
+      <div class="row gap"><input id="search" placeholder="Search symbol / name" class="grow"><select id="sort">
+        <option value="chg">% change</option><option value="volx">Volume ×</option><option value="rsi">RSI</option><option value="ltp">Price</option><option value="sym">Symbol</option><option value="hits">Most signals</option></select></div>
+      <div class="row gap wrap small">
+        <label><input type="checkbox" id="liquidOnly" checked> Liquid only</label>
+        <label><input type="checkbox" id="starOnly"> ★ Watchlist only</label>
+      </div>
+      <div class="row between small"><span id="selSummary"></span><span id="resCount"></span></div>
+      <div class="row gap"><button class="btn sm" id="csvBtn">Export CSV</button><button class="btn sm" id="copyBtn">Copy list</button><button class="btn sm" id="tgBtn">Send to Telegram</button></div>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <!-- MARKET -->
+  <section id="tab-market" class="tab">
+    <div id="mood" class="card"></div>
+    <div id="indices" class="grid2"></div>
+    <h3 class="sec">Market breadth (last scan)</h3>
+    <div id="breadth" class="card"></div>
+  </section>
+
+  <!-- BACKTEST -->
+  <section id="tab-backtest" class="tab">
+    <div class="card">
+      <p class="small">Tests the scanners you selected on the <b>Scan</b> tab over past days: every fresh signal, and the return after 1, 5, 10 and 22 trading days.</p>
+      <div class="small" id="btSel"></div>
+      <label class="lbl">Look back</label>
+      <select id="btDays"><option value="60">60 trading days (~3 months)</option><option value="120" selected>120 trading days (~6 months)</option><option value="250">250 trading days (~1 year)</option></select>
+      <button class="btn primary wide" id="btBtn">Run backtest</button>
+      <p class="hint" id="btHint"></p>
+    </div>
+    <div id="btOut"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="tab">
+    <div class="card">
+      <h3>Scanner settings</h3>
+      <div class="form">
+        <label>Breakout volume ×<input type="number" step="0.1" data-p="breakoutVol"></label>
+        <label>Volume gainer ×<input type="number" step="0.1" data-p="gainerVol"></label>
+        <label>Consolidation max %<input type="number" step="0.5" data-p="consolidation"></label>
+        <label>RSI min<input type="number" data-p="rsiMin"></label>
+        <label>RSI max<input type="number" data-p="rsiMax"></label>
+        <label>CCI min<input type="number" data-p="cciMin"></label>
+        <label>CCI max<input type="number" data-p="cciMax"></label>
+        <label>Min price ₹<input type="number" data-p="minPrice"></label>
+        <label>Min avg volume<input type="number" data-p="minVolume"></label>
+      </div>
+      <p class="hint">Changes apply instantly after a live scan; for the scheduled scan they apply on the next refresh.</p>
+    </div>
+    <div class="card">
+      <h3>Custom symbols</h3>
+      <textarea id="custom" rows="3" placeholder="e.g. TATAPOWER, IRCTC, ZOMATO"></textarea>
+      <h3>Watchlist</h3>
+      <div id="wlList" class="chips"></div>
+    </div>
+    <div class="card">
+      <h3>Data</h3>
+      <div class="form">
+        <label>Reuse downloaded data for (minutes)<input type="number" id="cacheMin"></label>
+        <label>Parallel downloads<input type="number" id="conc" min="1" max="12"></label>
+      </div>
+      <label class="lbl" id="proxyLbl">Web proxy (web dashboard only)</label>
+      <input id="proxy" placeholder="https://your-worker.workers.dev/?url=">
+      <button class="btn sm" id="clearCache">Clear downloaded data</button>
+    </div>
+    <div class="card">
+      <h3>Telegram alerts</h3>
+      <p class="small">Create a bot with @BotFather, then paste its token and your chat or channel ID.</p>
+      <input id="tgToken" placeholder="Bot token">
+      <input id="tgChat" placeholder="Chat / channel ID">
+      <button class="btn sm" id="tgTest">Send test message</button>
+    </div>
+    <div class="card about">
+      <b>SRK Screener</b> · Dr. M. Rajkumar · ShazVerse Technologies<br>
+      Scan ideas adapted from PKScreener (MIT licence). Data: Yahoo Finance daily candles, NSE index lists.<br>
+      <span class="warn">For study only — scanner hits are mechanical signals, not buy/sell advice.</span>
+      <div class="small" id="platform"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="scan" class="on"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>Scan</button>
+  <button data-tab="results"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Results</button>
+  <button data-tab="market"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Market</button>
+  <button data-tab="backtest"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Backtest</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<div id="modal" class="modal" hidden><div class="sheet"><button class="close" id="modalClose">✕</button><div id="modalBody"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="engine/fallback.js"></script>
+<script src="engine/indicators.js"></script>
+<script src="engine/scanners.js"></script>
+<script src="engine/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

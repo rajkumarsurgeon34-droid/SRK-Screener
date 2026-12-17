@@ -1,0 +1,48 @@
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['www/**', '!www/data/**', 'electron/**', '.github/workflows/build-windows.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Build installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp -r www electron/www
+          echo "window.SRK_DATA_URL = 'https://raw.githubusercontent.com/${{ github.repository }}/main/www/data/scan.json';" > electron/www/config.js
+          cd electron
+          npm install
+          npx electron-builder --win nsis portable --x64 --publish never
+          ls dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SRK-Screener-Windows
+          path: |
+            electron/dist/SRK-Screener-Setup.exe
+            electron/dist/SRK-Screener-Portable.exe
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: SRK Screener (Windows 11)
+          body: |
+            SRK-Screener-Setup.exe — installs with a desktop shortcut.
+            SRK-Screener-Portable.exe — runs without installing.
+            Windows may show "Windows protected your PC" because the app isn't code-signed: click More info → Run anyway.
+          files: |
+            electron/dist/SRK-Screener-Setup.exe
+            electron/dist/SRK-Screener-Portable.exe
+          make_latest: false

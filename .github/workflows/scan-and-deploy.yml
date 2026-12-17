@@ -1,0 +1,51 @@
+name: Scheduled scan & web dashboard
+
+on:
+  schedule:
+    # Weekdays ~12:37 PM IST and ~4:12 PM IST (after market close)
+    - cron: '7 7 * * 1-5'
+    - cron: '42 10 * * 1-5'
+  push:
+    branches: [main]
+    paths: ['www/**', '!www/data/**', 'scripts/**', '.github/workflows/scan-and-deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: scan-deploy
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Scan Nifty 500
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/scan.cjs
+      - name: Commit fresh data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add www/data/scan.json
+          git diff --staged --quiet || (git commit -m "data: NSE scan $(TZ=Asia/Kolkata date '+%d %b %Y %H:%M IST') [skip ci]" && git push)
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: www }
+
+  deploy:
+    needs: scan
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
