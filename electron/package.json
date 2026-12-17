@@ -2,17 +2,44 @@
   "name": "srk-screener",
   "productName": "SRK Screener",
   "version": "1.0.0",
-  "description": "SRK Screener — NSE stock screener (Dr. M. Rajkumar · ShazVerse Technologies)",
+  "description": "SRK Screener \u2014 NSE stock screener (Dr. M. Rajkumar \u00b7 ShazVerse Technologies)",
   "author": "Dr. M. Rajkumar",
   "main": "main.js",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis portable --publish never" },
-  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
   "build": {
     "appId": "com.shazverse.srkscreener",
     "productName": "SRK Screener",
-    "files": ["main.js", "preload.js", "icon.png", "www/**/*"],
-    "win": { "icon": "icon.png", "artifactName": "SRK-Screener-${arch}-${target}.${ext}" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "SRK Screener", "artifactName": "SRK-Screener-Setup.${ext}" },
-    "portable": { "artifactName": "SRK-Screener-Portable.${ext}" }
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png",
+      "www/**/*"
+    ],
+    "win": {
+      "icon": "icon.png",
+      "artifactName": "SRK-Screener-${arch}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "SRK Screener",
+      "artifactName": "SRK-Screener-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "SRK-Screener-Portable.${ext}"
+    },
+    "publish": null
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rajkumarsurgeon34-droid/SRK-Screener"
   }
 }
